@@ -63,10 +63,6 @@
           <p style="font-size: 1.2rem">La plateforme de positionnement design pour les partenaires de l'EDNA</p>
         </div>
         <div>
-          <label style="display: flex; gap: 1rem; align-items: center; font-size: 14px; font-style: italic; margin-bottom: 1rem">
-            <input type="checkbox" id="consent" style="width: 24px; height: 24px; flex: none" />
-            Je consens à ce que mes données soient utilisées par le personnel de l'EDNA à des fins de recherche
-          </label>
           <button class="btn" id="start" style="width: 100%; font-size: 1.5rem">Commencer</button>
         </div>
       </section>
@@ -75,15 +71,20 @@
         <div class="field"><label for="company">Nom de votre société :</label><input type="text" id="company" /></div>
         <div class="field"><label for="secteur">Secteur d'activité :</label><select id="secteur"></select></div>
       </section>
-      <section>
-        <h1 style="margin-top: 3rem">Qui êtes-vous ?</h1>
+      <section id="infos">
+        <h1 style="margin-top: 3rem">Vos informations</h1>
         <div class="field"><label for="fullname">Votre nom et prénom :</label><input type="text" id="fullname" /></div>
         <div class="field"><label for="poste">Votre poste :</label><input type="text" id="poste" /></div>
+        <label style="display: flex; gap: 1rem; align-items: center; font-size: 14px; font-style: italic; margin-top: 1rem">
+          <input type="checkbox" id="consent" style="width: 24px; height: 24px; flex: none" />
+          Je consens à ce que mes données soient utilisées par le personnel de l'EDNA à des fins de recherche
+        </label>
       </section>
       <section id="result" style="justify-content: center; align-items: center">
         <h1>Votre vision du profil du designer :</h1>
-        <div id="shapes" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem"></div>
+        <div id="shapes" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; width: 100%"></div>
         <p id="res-text" style="text-align: center; font-style: italic"></p>
+        <button class="btn" id="dl">Télécharger en .pdf</button>
       </section>
     </main>
     <div id="live" class="sr" aria-live="polite"></div>
@@ -103,12 +104,6 @@
       const [A, T, R, S] = ["artistique", "technique", "recherche", "strategique"];
       const NAMES = { [A]: "artistique", [T]: "technique", [R]: "académique", [S]: "stratégique" };
       const COLORS = { [A]: "#f4845f", [T]: "#d956f0", [R]: "#5b8ee6", [S]: "#b8b52a" };
-      const SHAPES = {
-        [A]: "polygon(50% 0,61% 20%,85% 15%,80% 40%,100% 50%,80% 60%,85% 85%,61% 80%,50% 100%,39% 80%,15% 85%,20% 60%,0 50%,20% 40%,15% 15%,39% 20%)",
-        [T]: "polygon(50% 0,100% 100%,0 100%)",
-        [R]: "none",
-        [S]: "circle(50%)",
-      };
       const URL_POST = "https://designostic.kothar.tools/data";
       const HINTS = { single: "1 réponse possible", multi: "Plusieurs réponses possibles", sliders: "Jaugez l'importance de chaque réponse", rank: "Classez les réponses par ordre d'importance" };
       const CHECK = "Cochez la ou les éléments puis validez votre réponse";
@@ -122,26 +117,28 @@
       const Q = [
         { id: "employs", kicker: "Votre profil", title: "Votre entreprise emploie-t-elle des designers ?", mode: "multi", hint: CHECK,
           items: L(["Salarié.e(s)"], ["Freelance.e(s)"], ["Alternant.e(s)"], ["Stagiaire(s)"], ["Je n'emploie pas de designer", 0, 1]) },
+          { id: "etudes", kicker: "Votre profil", title: "A quel niveau d'études ?", mode: "multi", hint: CHECK,
+          items: L(["Bac +3"], ["Bac +5"], ["Autre"]) },
         { id: "filieres", kicker: "Votre profil", title: "De quelle(s) filière(s) de l'école proviennent-ils.elles ?", mode: "multi", hint: CHECK,
-          items: L(["Graphisme/Motion"], ["UI/UX design"], ["Game Experience Design"], ["Architecture d'intérieur"], ["Scénographie"], ["Design produit/industriel"], ["Design textile/mode"]) },
+          items: L(["Graphisme/Motion"], ["UI/UX design"], ["Game Experience Design"], ["Architecture d'intérieur"], ["Scénographie"], ["Design produit/industriel"], ["Design textile/mode"], ["Autre"]) },
         { id: "role", kicker: IN, title: "Quel rôle le·la designer occupe-t-il·elle principalement ?", mode: "sliders",
           items: L(["Veiller à l'esthétique et à l'identité visuelle des produits ou services", A], ["Produire des contenus de communication", A], ["Concevoir et produire des maquettes et des prototypes", T], ["Adapter les créations aux contraintes techniques et aux procédés de fabrication", T], ["Étudier les besoins des usagers", R], ["Analyser et exploiter les données disponibles", R]) },
         { id: "collab", kicker: IN, title: "Avec qui la·le designer est-il.elle amené à travailler le plus souvent ?", mode: "multi",
-          items: L(["Les pairs (illustrateurs, designers sonores, scénographes, artistes)", A], ["Les community managers et créateurs de contenu (réseaux sociaux)", S], ["Les ingénieurs et le service R&D", T], ["Les fabricants et prestataires techniques (développeurs, imprimeurs…)", T], ["Chercheurs et experts académiques (urbanistes, sociologues, psychologues)", R], ["Usagers ou utilisateurs des produits et services", R], ["Les commanditaires et clients du projet", S]) },
+          items: L(["Pairs (illustrateurs, designers sonores, scénographes, artistes)", A], ["Community managers et créateurs de contenu (réseaux sociaux)", S], ["Ingénieurs et service R&D", T], ["Fabricants et prestataires techniques (développeurs, imprimeurs…)", T], ["Chercheurs et experts académiques (urbanistes, sociologues, psychologues)", R], ["Usagers ou utilisateurs des produits et services", R], ["Commanditaires et clients du projet", S]) },
         { id: "competences", kicker: IN, title: "Quelle importance accordez-vous à chacune de ces compétences chez un·e designer ?", mode: "rank",
           items: L(["Avoir une culture artistique solide et un sens de l'esthétique affirmé", A], ["Percevoir les tendances actuelles et futures du marché", S], ["Maîtriser les nouveaux outils et technologies", T], ["Comprendre finement les usagers et leurs besoins", R]) },
         { id: "outils", kicker: IN, title: "Quel(s) outil(s) le.la designer utilise-t-il.elle le plus ?", mode: "sliders",
-          items: L(["Outils d'expression visuelle (Dessin, Suite Adobe, CAO…).", A], ["Outils de conception / fabrication.(Logiciel 3D, Maquette, Atelier Fab).", T], ["Outils de recherche (Google Scholar, Cairn, sondages, Entretiens, Observations terrain…)", R], ["Outils de gestion projet (Suite Office, Trello, Notion, Canva, Ateliers collaboratifs…)", S]) },
+          items: L(["Outils d'expression visuelle (Illustator, Photoshop, Procreate, peinture, dessin)", A], ["Outils de conception/fabrication (Logiciel 3D, Maquette, Atelier Fab).", T], ["Outils de recherche (Google Scholar, Cairn, sondages, Entretiens, Observations terrain…)", R], ["Outils de gestion projet (Suite Office, Trello, Notion, Canva, Ateliers collaboratifs…)", S]) },
         { id: "dessin", kicker: IN, title: "Les designers utilisent principalement le dessin pour :", mode: "single",
           items: L(["Représenter un univers visuel et donner une identité graphique aux projets", A], ["Produire des plans, des schémas techniques et des dessins de conception", T], ["Organiser des idées, clarifier des concepts complexes et structurer un raisonnement (schéma, brainstorming)", R], ["Communiquer des idées auprès des collaborateurs et des clients (personas, parcours utilisateurs…)", S]) },
-        { id: "ia", kicker: IN, title: "Il est principalement attendu que la·le designer utilise l'IA pour :", mode: "multi",
-          items: L(["Trouver et explorer des inspirations et des nouvelles pistes créatives", A], ["Générer des contenus audio/vidéos, des visuels, des rendus 3D, etc…", T], ["Rechercher de l'information et approfondir certaines notions et connaissances complexes", R], ["Structurer, analyser et synthétiser des données pour mieux les communiquer ensuite", S], ["Nous ne souhaitons pas que nos designers utilisent l'IA", 0, 1]) },
+        { id: "ia", kicker: IN, title: "Il est attendu que la·le designer utilise l’IA générative pour :", mode: "multi",
+          items: L(["Produire des visuels destinés à être diffusés ou commercialisés", A], ["Générer des contenus pour accompagner la création et faciliter le prototypage", T], ["Rechercher de l’information et approfondir certaines notions complexes", R], ["Structurer, analyser et synthétiser des données", S]) },
         { id: "garant", kicker: IN, title: "Le.la designer est avant-tout garant.e de :", mode: "sliders",
           items: L(["De la qualité esthétique du produit ou du service", A], ["Des contraintes techniques, organisationnelles et budgétaires", T], ["Du respect des usagers, notamment des enjeux éthiques, d'accessibilité et d'inclusivité", R], ["De l'adéquation du projet avec les attentes du client et les besoins du marché", S]) },
         { id: "graphiste", kicker: IN, title: "Si vous deviez aujourd'hui faire appel à un designer graphique, attendriez-vous d'abord qu'il.elle :", mode: "single",
           items: L(["Applique son univers graphique à vos produits", A], ["S'adapte à l'identité visuelle de votre entreprise", T], ["Explore de nouvelles approches, techniques et formes d'expression", R], ["Fasse évoluer l'identité visuelle de votre entreprise pour soutenir son positionnement et ses évolutions", S]) },
-        { id: "cas", kicker: "Cas pratique", title: "Vous travaillez à la conception d'un nouveau produit. À quelle étape du projet un.e designer devrait-il.elle consacrer le plus de temps ?", mode: "rank",
-          items: L(["La collecte et l'analyse de données terrain (observations, entretiens, tests utilisateurs, synthèse)", R], ["Le prototypage du produit en répondant à un cahier des charges et des contraintes techniques imposées", T], ["L'identification des opportunités pour orienter le positionnement du produit sur un marché", S], ["L'identité visuelle, la mise en récit et la communication du produit", A]) },
+        { id: "cas", kicker: "Cas pratique", title: "Vous travaillez à la conception d’un nouveau produit. à quelle étape du projet auriez vous le plus besoin de l’intervention d’un·e designer ?", mode: "rank",
+          items: L(["La phase d’observation et l’analyse des besoins", R], ["Le prototypage du produit", T], ["L’identification des opportunités pour positionner le produit sur un marché", S], ["La mise en récit et la communication du produit", A]) },
         { id: "formation", kicker: "Selon ce que vous observez…", title: "De quel domaine de formation le.la designer se rapproche-t-il.elle le plus?", mode: "single",
           items: L(["Artisanat et arts plastiques", A], ["Ingénierie et sciences informatiques", T], ["Sciences humaines, psychologiques et sociales", R], ["Commerce, marketing et communication", S]) },
       ];
@@ -155,6 +152,10 @@
       Q.forEach((q) => {
         state[q.id] = q.mode === "sliders" ? q.items.map(() => 0.5) : q.mode === "rank" ? shuffle(q.items.map((_, k) => k)) : q.mode === "multi" ? [] : null;
       });
+
+      // « Je n'emploie pas de designer » → les questions études et filières sont ignorées
+      const NO_DESIGNER = 4;
+      const skipped = (q) => (q.id === "etudes" || q.id === "filieres") && state.employs.includes(NO_DESIGNER);
 
       SECTEURS.forEach((s) => $("#secteur").add(new Option(s, s)));
       $("#secteur").insertAdjacentHTML("afterbegin", '<option value="">...</option>');
@@ -256,11 +257,12 @@
       }
 
       const read = (q) => {
+        if (skipped(q)) return [Q[0].items[NO_DESIGNER].label];
         const st = state[q.id], lab = (k) => q.items[k].label;
         return q.mode === "sliders" ? q.items.map((it, k) => ({ label: it.label, value: st[k] })) : q.mode === "rank" ? st.map(lab) : q.mode === "single" ? lab(st) : st.map(lab);
       };
 
-      let sent = false;
+      let sent = false, result, posted;
       function finish() {
         if (sent) return;
         sent = true;
@@ -268,34 +270,146 @@
         const g = (id) => $("#" + id).value.trim();
         const info = {
           consent: $("#consent").checked, company: g("company"), secteur: $("#secteur").value, fullname: g("fullname"), poste: g("poste"),
-          employs: read(Q[0]), filieres: read(Q[1]), answers: Object.fromEntries(Q.map((q) => [q.id, read(q)])), date: Date.now(),
+          employs: read(Q[0]), etudes: read(Q[1]), filieres: read(Q[2]), answers: Object.fromEntries(Q.map((q) => [q.id, read(q)])), date: Date.now(),
         };
         for (const k of [A, T, R, S]) info[k] = vs.reduce((a, v) => a + v[k], 0) / (vs.length || 1);
-        fetch(URL_POST, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(info) }).catch(console.error);
+        result = info;
+        posted = fetch(URL_POST, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(info) }).then((r) => r.json()).catch((e) => { console.error(e); return null; });
 
-        $("#shapes").innerHTML = [A, T, S, R].map((k) => {
+        $("#shapes").innerHTML = [A, T, S, R].map((k, i) => {
+          const [jx, ay] = [["end", "end"], ["start", "end"], ["end", "start"], ["start", "start"]][i];
           const p = Math.round(info[k] * 100), w = Math.round(70 + info[k] * 230);
-          return `<div style="width:min(${w}px,58vw);aspect-ratio:1;background:${COLORS[k]};clip-path:${SHAPES[k]};display:grid;place-content:center;text-align:center;color:rgba(0,0,0,.55);font-style:italic"><b style="font-size:${14 + p * 0.5}px">${p}%</b><small>${NAMES[k]}</small></div>`;
+          return `<div style="justify-self:${jx};align-self:${ay};width:min(${w}px,100%);aspect-ratio:1;background:${COLORS[k]};border-radius:12%;display:grid;place-content:center;text-align:center;color:rgba(0,0,0,.55);font-style:italic"><b style="font-size:${14 + p * 0.5}px">${p}%</b><small>${NAMES[k]}</small></div>`;
         }).join("");
         const top = [A, T, R, S].sort((a, b) => info[b] - info[a])[0];
         const name = NAMES[top][0].toUpperCase() + NAMES[top].slice(1);
-        $("#res-text").innerHTML = `${esc(info.fullname)} (${esc(info.company)}),<br />pour votre entreprise, le designer a avant-tout un profil<br /><b style="font-size:2rem;color:${COLORS[top]}">${name} !</b>`;
+        $("#res-text").innerHTML = `${esc(info.fullname)} (${esc(info.company)})`;
+      }
+
+      // ---------- Export PDF (A4) ----------
+      // PDF minimal : une page A4 contenant l'image JPEG du visuel (aucune bibliothèque externe)
+      function pdfFromJpeg(jpg, w, h) {
+        const enc = new TextEncoder(), parts = [], offs = [];
+        let len = 0;
+        const add = (v) => { const b = typeof v === "string" ? enc.encode(v) : v; parts.push(b); len += b.length; };
+        const obj = (n, s) => { offs[n] = len; add(`${n} 0 obj\n${s}\nendobj\n`); };
+        add("%PDF-1.4\n");
+        obj(1, "<</Type/Catalog/Pages 2 0 R>>");
+        obj(2, "<</Type/Pages/Kids[3 0 R]/Count 1>>");
+        obj(3, "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>");
+        offs[4] = len;
+        add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);
+        add(jpg);
+        add("\nendstream\nendobj\n");
+        const cs = "q 595 0 0 842 0 0 cm /I Do Q";
+        obj(5, `<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+        const xr = len;
+        add("xref\n0 6\n0000000000 65535 f \n" + [1, 2, 3, 4, 5].map((n) => String(offs[n]).padStart(10, "0") + " 00000 n \n").join(""));
+        add(`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+        return new Blob(parts, { type: "application/pdf" });
+      }
+
+      async function download() {
+        const btn = $("#dl");
+        btn.disabled = true;
+        // Moyenne de tous les résultats enregistrés en base
+        let avg = null, n = 0;
+        const pick = (d) => (Array.isArray(d) ? d : (d && (d.data || d.items || d.rows)) || []).filter((r) => [A, T, R, S].every((k) => typeof r[k] === "number"));
+        let rows = pick(await posted);
+        if (!rows.length) { try { rows = pick(await (await fetch(URL_POST)).json()); } catch (e) { console.error(e); } }
+        n = rows.length;
+        if (n) { avg = {}; for (const k of [A, T, R, S]) avg[k] = rows.reduce((a, r) => a + r[k], 0) / n; }
+
+        const K = 3, W = 595, H = 842, F = "system-ui, sans-serif", ORDER = [A, T, S, R];
+        const c = document.createElement("canvas");
+        c.width = W * K; c.height = H * K;
+        const x = c.getContext("2d");
+        x.scale(K, K);
+        const txt = (s, px, y, X, style = "italic", color = "#000", align = "center") => { x.font = `${style} ${px}px ${F}`; x.fillStyle = color; x.textAlign = align; x.fillText(s, X, y); };
+        const rr = (X, Y, w, h, r, fill) => { x.beginPath(); x.roundRect(X, Y, w, h, r); x.fillStyle = fill; x.fill(); };
+        const cap = (s) => s[0].toUpperCase() + s.slice(1);
+        const pc = (k) => Math.round(result[k] * 100), pa = (k) => Math.round(avg[k] * 100);
+
+        x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+        // En-tête
+        txt("L'Ecole de design Nantes Atlantique - Media Design Lab", 9, 24, 14, "normal", "#000", "left");
+        txt(`${result.fullname} (${result.company})`, 9, 24, W - 14, "normal", "#555", "right");
+        x.fillStyle = "#333"; x.fillRect(14, 29, W - 28, 1.5);
+        // Titre
+        x.font = `italic bold 34px ${F}`;
+        const tw = x.measureText("Designostic").width;
+        x.fillStyle = "#c9f2fb"; x.fillRect(W / 2 - tw / 2 - 8, 62, tw + 16, 46);
+        txt("Designostic", 34, 97, W / 2, "italic bold");
+        txt("L'observatoire des métiers du design", 20, 138, W / 2);
+        // Formes, coins collés au centre de la page
+        const CX = W / 2, CY = 310;
+        ORDER.forEach((k, i) => {
+          const p = pc(k), s = 40 + result[k] * 160;
+          const ox = i % 2 === 0 ? CX - s : CX, oy = i < 2 ? CY - s : CY;
+          rr(ox, oy, s, s, s * 0.12, COLORS[k]);
+          txt(p + " %", 10 + p * 0.25, oy + s / 2 + 2, ox + s / 2, "italic", "rgba(0,0,0,.55)");
+          txt(NAMES[k], 7, oy + s / 2 + 14, ox + s / 2, "italic", "rgba(0,0,0,.55)");
+        });
+        // Introduction
+        txt("Comparez vos résultats", 12, 545, W / 2, "italic bold", "#222");
+        txt("Situez la vision de votre entreprise par rapport à celle des autres", 10, 566, W / 2, "normal", "#666");
+        txt("entreprises répondantes.", 10, 580, W / 2, "normal", "#666");
+        // Encadré : tendance générale
+        let title, body;
+        if (avg) {
+          const k = ORDER.reduce((b, k) => (Math.abs(pc(k) - pa(k)) > Math.abs(pc(b) - pa(b)) ? k : b));
+          title = `Le profil ${NAMES[k]} ${pc(k) >= pa(k) ? "se démarque" : "est moins présent"}`;
+          body = `${pc(k)} % pour votre entreprise, contre ${pa(k)} % en moyenne sur ${n} entreprise${n > 1 ? "s" : ""} répondante${n > 1 ? "s" : ""}, soit ${Math.abs(pc(k) - pa(k))} points d'écart.`;
+        } else { title = "Comparaison indisponible"; body = "Les résultats des autres entreprises n'ont pas pu être chargés."; }
+        x.font = `normal 10px ${F}`;
+        const lines = []; let line = "";
+        body.split(" ").forEach((w) => { const t = line ? line + " " + w : w; if (x.measureText(t).width > 220 && line) { lines.push(line); line = w; } else line = t; });
+        lines.push(line);
+        rr(31, 615, 250, 36 + lines.length * 13, 10, "#f6e9f6");
+        txt(title, 11, 637, 45, "bold", "#3a2a5a", "left");
+        lines.forEach((l, j) => txt(l, 10, 653 + j * 13, 45, "normal", "#555", "left"));
+        // Barres : poids de chaque profil
+        txt("Poids de chaque profil", 12, 630, 310, "bold", "#222", "left");
+        ORDER.forEach((k, i) => rr(310 + i * 5, 639, 4, 4, 2, COLORS[k]));
+        txt("Votre entreprise", 7, 645, 333, "normal", "#555", "left");
+        if (avg) { rr(402, 639, 4, 4, 2, "#6b6570"); txt(`Moyenne des entreprises (${n})`, 7, 645, 410, "normal", "#555", "left"); }
+        ORDER.forEach((k, i) => {
+          const y = 666 + i * 40;
+          txt(cap(NAMES[k]), 9.5, y, 310, "bold", "#222", "left");
+          rr(310, y + 7, 190, 5, 2.5, "#eee9f3"); rr(310, y + 7, Math.max(5, 190 * result[k]), 5, 2.5, COLORS[k]);
+          txt(pc(k) + " %", 8.5, y + 12, 538, "bold", "#222", "right");
+          if (avg) {
+            rr(310, y + 17, 190, 5, 2.5, "#eee9f3"); rr(310, y + 17, Math.max(5, 190 * avg[k]), 5, 2.5, "#6b6570");
+            txt(pa(k) + " %", 8.5, y + 22, 538, "normal", "#333", "right");
+          }
+        });
+
+        c.toBlob(async (b) => {
+          const pdf = pdfFromJpeg(new Uint8Array(await b.arrayBuffer()), c.width, c.height);
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(pdf);
+          a.download = "designostic.pdf";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          btn.disabled = false;
+        }, "image/jpeg", 0.95);
       }
 
       // ---------- Navigation ----------
-      $("#result").before(...Q.map(build));
+      $("#infos").before(...Q.map(build));
       const main = $("main"), next = $("#next"), foot = $("footer");
       const slides = [...main.children];
       let cur = 0;
       const valid = (n) => {
         if (n === 1) return !!$("#company").value.trim();
-        if (n === 2) return !!$("#fullname").value.trim();
-        const q = Q[n - 3];
+        if (n === slides.length - 2) return !!$("#fullname").value.trim() && $("#consent").checked;
+        const q = Q[n - 2];
         if (!q) return true;
         const st = state[q.id];
         return q.mode === "single" ? st !== null : q.mode === "multi" ? st.length > 0 : true;
       };
-      function go(n) {
+      function go(n, d = 1) {
+        if (Q[n - 2] && skipped(Q[n - 2])) return go(n + d, d);
         cur = n;
         slides.forEach((s, k) => (s.hidden = k !== n));
         foot.hidden = n === 0 || n === slides.length - 1;
@@ -308,8 +422,9 @@
       main.addEventListener("click", () => (next.disabled = !valid(cur)));
       main.addEventListener("input", () => (next.disabled = !valid(cur)));
       $("#start").onclick = () => go(1);
-      next.onclick = () => go(cur + 1);
-      $("#prev").onclick = () => go(cur - 1);
+      next.onclick = () => go(cur + 1, 1);
+      $("#prev").onclick = () => go(cur - 1, -1);
+      $("#dl").onclick = download;
       go(0);
     </script>
   </body>
