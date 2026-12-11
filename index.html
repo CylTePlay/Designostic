@@ -116,7 +116,7 @@
       // mode : single (1 réponse) | multi (plusieurs) | sliders | rank (classement)
       const Q = [
         { id: "employs", kicker: "Votre profil", title: "Votre entreprise emploie-t-elle des designers ?", mode: "multi", hint: CHECK,
-          items: L(["Salarié.e(s)"], ["Freelance(s)"], ["Alternant.e(s)"], ["Stagiaire(s)"], ["Je n'emploie pas de designer", 0, 1]) },
+          items: L(["Salarié.e(s)"], ["Freelance(s)"], ["Alternant.e(s)"], ["Stagiaire(s)"], ["Nous n'employons pas de designer", 0, 1]) },
           { id: "etudes", kicker: "Votre profil", title: "A quel niveau d'études ?", mode: "multi", hint: CHECK,
           items: L(["Bac +3"], ["Bac +5"], ["Autre"]) },
         { id: "filieres", kicker: "Votre profil", title: "De quelle(s) filière(s) de l'école proviennent-ils.elles ?", mode: "multi", hint: CHECK,
@@ -137,7 +137,7 @@
           items: L(["De la qualité esthétique du produit ou du service", A], ["Des contraintes techniques, organisationnelles et budgétaires", T], ["Du respect des usagers, notamment des enjeux éthiques, d'accessibilité et d'inclusivité", R], ["De l'adéquation du projet avec les attentes du client et les besoins du marché", S]) },
         { id: "graphiste", kicker: IN, title: "Si vous deviez aujourd'hui faire appel à un designer graphique, attendriez-vous d'abord qu'il.elle :", mode: "single",
           items: L(["Applique son univers graphique à vos produits", A], ["S'adapte à l'identité visuelle de votre entreprise", T], ["Explore de nouvelles approches, techniques et formes d'expression", R], ["Fasse évoluer l'identité visuelle de votre entreprise pour soutenir son positionnement et ses évolutions", S]) },
-        { id: "cas", kicker: "Cas pratique", title: "Vous travaillez à la conception d’un nouveau produit. à quelle étape du projet auriez vous le plus besoin de l’intervention d’un·e designer ?", mode: "rank",
+        { id: "cas", kicker: "Cas pratique", title: "Vous travaillez à la conception d’un nouveau produit. À quelle étape du projet auriez vous le plus besoin de l’intervention d’un·e designer ?", mode: "rank",
           items: L(["La phase d’observation et l’analyse des besoins", R], ["Le prototypage du produit", T], ["L’identification des opportunités pour positionner le produit sur un marché", S], ["La mise en récit et la communication du produit", A]) },
         { id: "formation", kicker: "Selon ce que vous observez…", title: "De quel domaine de formation le.la designer se rapproche-t-il.elle le plus?", mode: "single",
           items: L(["Artisanat et arts plastiques", A], ["Ingénierie et sciences informatiques", T], ["Sciences humaines, psychologiques et sociales", R], ["Commerce, marketing et communication", S]) },
@@ -153,7 +153,7 @@
         state[q.id] = q.mode === "sliders" ? q.items.map(() => 0.5) : q.mode === "rank" ? shuffle(q.items.map((_, k) => k)) : q.mode === "multi" ? [] : null;
       });
 
-      // « Je n'emploie pas de designer » → les questions études et filières sont ignorées
+      // « Nous n'employons pas de designer » → les questions études et filières sont ignorées
       const NO_DESIGNER = 4;
       const skipped = (q) => (q.id === "etudes" || q.id === "filieres") && state.employs.includes(NO_DESIGNER);
 
