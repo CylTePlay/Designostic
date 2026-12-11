@@ -144,7 +144,8 @@
         />
 
         <div class="toolbar-right">
-          <a href="https://designostic.kothar.tools/data" download><button id="downloadBtn">Télécharger</button></a>
+          <a href="./designostic-donnees Setup 1.0.0.exe" download><button>Télécharger l'App</button></a>
+          <button id="downloadBtn">Télécharger</button>
           <span class="small" id="meta-info">0 réponses • en attente</span>
           <button id="refreshBtn">Actualiser</button>
         </div>
@@ -267,7 +268,16 @@
         }
       }
 
-      
+      downloadBtn.addEventListener("click", async () => {
+        const res = await fetch(API_URL);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "data.htm";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
 
       searchInput.addEventListener("input", renderTable);
       refreshBtn.addEventListener("click", fetchData);
